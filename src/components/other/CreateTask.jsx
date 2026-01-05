@@ -15,19 +15,24 @@ const CreateTask = () => {
 
     const submitHandler = (e) => {
         e.preventDefault()
+        if (!userData) return
 
-        setNewTask({ taskTitle, taskDescription, taskDate, category, active: false, newTask: true, failed: false, completed: false })
+        const taskToAssign = { taskTitle, taskDescription, taskDate, category, active: false, newTask: true, failed: false, completed: false }
 
-        const data = userData
-
-        data.forEach(function (elem) {
-            if (asignTo == elem.firstName) {
-                elem.tasks.push(newTask)
-                elem.taskCounts.newTask = elem.taskCounts.newTask + 1
-            }
+        setUserData((prev) => {
+            const updated = prev.map((emp) => {
+                if (asignTo === emp.firstName) {
+                    return {
+                        ...emp,
+                        tasks: [...emp.tasks, taskToAssign],
+                        taskCounts: { ...emp.taskCounts, newTask: emp.taskCounts.newTask + 1 }
+                    }
+                }
+                return emp
+            })
+            localStorage.setItem('employees', JSON.stringify(updated))
+            return updated
         })
-        setUserData(data)
-        console.log(data);
 
         setTaskTitle('')
         setCategory('')
